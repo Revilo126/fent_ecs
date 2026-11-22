@@ -1,4 +1,4 @@
-//! Contains the objects used for storing and retrieving components
+//! Contains the trait that all [`ComponentStorage`]'s implement.
 
 use std::any::Any;
 
@@ -14,9 +14,17 @@ pub mod vec;
 pub trait ComponentStorage: Send + Sync + 'static + Any + Default {
     type Component;
 
+    /// Returns a refrence to the [`Component`] at the supplied index.
     fn get(&self, index: usize) -> Option<&Self::Component>;
+    /// Returns a mutable refrence to the [`Component`] at the supplied index.
     fn get_mut(&mut self, index: usize) -> Option<&mut Self::Component>;
+    /// Insert a [`Component`] at the supplied index.
+    ///
+    /// Whether it overwrites or skips is up to the implementation of the [`ComponentStorage`].
     fn insert(&mut self, index: usize, component: Self::Component);
+    /// Removes a [`Component`] at the given index.
+    ///
+    /// How it does so is up to the implementation of the [`ComponentStorage`]
     fn remove(&mut self, index: usize) -> Option<Self::Component>;
 }
 

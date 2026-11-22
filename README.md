@@ -17,7 +17,7 @@ struct Origin {
     y: u32,
 }
 
-fn system(mut o: ResMut<Origin>) {
+fn reset_origin(mut o: ResMut<Origin>) {
     if o.x != 0 || o.y != 0 {
         o.x = 0;
         o.y = 0;
@@ -27,7 +27,7 @@ fn system(mut o: ResMut<Origin>) {
 world.insert_resource(Origin { x: 1, y: 4 });
 
 let mut schedule = Schedule::default();
-schedule.insert_system(system);
+schedule.insert_system(reset_origin);
 
 schedule.initialize(&mut world).unwrap();
 schedule.run(&mut world);

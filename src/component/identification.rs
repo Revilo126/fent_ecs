@@ -1,4 +1,5 @@
-//! Contains all objects and functions needed to indentify Components and Resources.
+//! Contains all objects and functions needed to indentify [`crate::component::Component`]'s and
+//! [`crate::component::resource::Resource`]'s and numerate them within storages.
 
 use std::{
     any::TypeId,

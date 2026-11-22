@@ -1,8 +1,8 @@
-//! Contains the default [Component] Vec storages.
+//! Contains the default [`ComponentStorage`] implementation, which uses [`Vec`]'s'.
 
 use crate::component::{Component, storage::ComponentStorage};
 
-/// Default storage option for [Component]'s
+/// Default storage option for [`Component`]'s
 pub struct VecStorage<T: Component> {
     /// The entity ID is used as the index into values
     pub(crate) values: Vec<Option<T>>,

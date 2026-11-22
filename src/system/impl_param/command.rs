@@ -87,11 +87,10 @@ impl<'w> Commands<'w> {
     }
 
     #[inline]
-    pub fn on<E, M>(&mut self, handler: impl IntoEventHandler<E, M> + Send + Sync + 'static)
-    where
-        E: Event,
-        M: 'static,
-    {
+    pub fn on<E: Event, M>(
+        &mut self,
+        handler: impl IntoEventHandler<E, M> + Send + Sync + 'static,
+    ) {
         self.queue.push(move |world: &mut World| {
             world.on(handler);
         });

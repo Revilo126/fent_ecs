@@ -1,9 +1,18 @@
 //! [`UnsafeWorldCell`]'s provide a way to access a [`World`] in a sketchy way.
+//!
+//! The structure does so by holding a pointer to the [`World`] paired with a [`PhantomData`] tied to the worlds
+//! lifetime.
+//!
+//! So the [`UnsafeWorldCell`] on its own is not sketchy, however unsafe uses of it can result in
+//! undefined behaviour.
 
 use std::marker::PhantomData;
 
 use crate::world::World;
 
+/// An 'unsafe' object that provides access to its inner [`World`].
+///
+/// When all implications are upheld the use of an [`UnsafeWorldCell`] can be completely safe.
 #[derive(Clone, Copy)]
 pub struct UnsafeWorldCell<'world> {
     world: *mut World,

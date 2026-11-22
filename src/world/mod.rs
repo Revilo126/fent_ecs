@@ -1,6 +1,10 @@
 //! Worlds are the object in charge of storing entities and components.
+//!
+//! The [`World`] stores every piece of data you'd expect in an ECS library, excluding the systems
+//! which are handled by [`crate::schedule::Schedule`]. Aswell as providing helper functions to
+//! access and modify said data.
 
-use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use crate::{
     component::{
@@ -30,7 +34,7 @@ pub struct World {
     pub(crate) components: Components,
     pub(crate) resources: Resources,
     pub(crate) events: Events,
-    pub(crate) change_tick: AtomicU64,
+    pub(crate) change_tick: AtomicUsize,
 }
 
 impl World {
@@ -147,7 +151,6 @@ impl World {
     }
 
     /// Inserts a [`Component`] for an [`Entity`]
-    #[inline]
     pub fn insert_component<T>(&mut self, entity: Entity, component: T)
     where
         T: Component,
@@ -172,7 +175,8 @@ impl World {
     }
 
     /// Returns a [`Component`] for an [`Entity`]
-    #[inline]
+    ///
+    /// When no [`Component`] is found it returns a [`None`]
     pub fn get_component<T>(&self, entity: Entity) -> Option<&T>
     where
         T: Component,
@@ -189,7 +193,8 @@ impl World {
     }
 
     /// Returns a mutable [`Component`] for an [`Entity`]
-    #[inline]
+    ///
+    /// When no [`Component`] is found it returns a [`None`]
     pub fn get_mut_component<T>(&mut self, entity: Entity) -> Option<&mut T>
     where
         T: Component,
@@ -199,33 +204,30 @@ impl World {
         }
 
         self.components
-            .get_mut_or_insert::<T::Storage>()
+            .get_mut::<T::Storage>()
             .unwrap()
             .get_mut(entity.index())
     }
 
     /// Removes a [`Component`] for an [`Entity`],
     ///
-    /// This only sets to a None
-    #[inline]
-    pub fn remove_component<T>(&mut self, entity: Entity)
+    /// Returns the removed value
+    pub fn remove_component<T>(&mut self, entity: Entity) -> Option<T>
     where
         T: Component,
     {
         if !self.entities.is_alive(entity) {
-            return;
+            return None;
         }
 
         let index = entity.index();
 
-        self.components
-            .get_mut::<T::Storage>()
-            .unwrap()
-            .remove(index);
+        let removed = self.components.get_mut::<T::Storage>()?.remove(index)?;
 
         self.components.clear_ticks::<T>(index);
-
         T::on_remove(entity, self);
+
+        Some(removed)
     }
 
     /// Inserts a [`Resource`] into the current [`World`]
@@ -268,7 +270,7 @@ impl World {
     }
 
     /// Sets an [`crate::event::handlers::EventHandler`] to run on an [`Event`]
-    pub fn on<E: Event, M: 'static>(&mut self, handler: impl IntoEventHandler<E, M>) {
+    pub fn on<E: Event, M>(&mut self, handler: impl IntoEventHandler<E, M>) {
         let mut typed = TypedHandler::<E> {
             handler: Box::new(handler.into_event_handler()),
         };
@@ -291,10 +293,12 @@ impl World {
     }
 
     /// Returns the current change [`Tick`]
+    #[inline]
     pub fn change_tick(&self) -> Tick {
         Tick(self.change_tick.load(Ordering::Acquire))
     }
 
+    #[inline]
     pub(crate) fn increment_change_tick(&mut self) -> Tick {
         Tick(self.change_tick.fetch_add(1, Ordering::AcqRel) + 1)
     }
@@ -306,7 +310,7 @@ pub struct WorldId {
     pub(crate) inner: usize,
 }
 
-// Tracker of next [`WorldId`]'s avaliable
+// Tracker for the world ids
 static NEXT_WORLD_ID: AtomicUsize = AtomicUsize::new(0);
 
 impl Default for WorldId {
@@ -320,7 +324,7 @@ impl Default for WorldId {
 impl WorldId {
     /// Returns the [`WorldId`]'s inner integer value
     #[inline]
-    pub fn inner_value(&self) -> usize {
+    pub fn inner(&self) -> usize {
         self.inner
     }
 }

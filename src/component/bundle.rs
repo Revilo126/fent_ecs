@@ -1,3 +1,5 @@
+//! [`Bundle`]'s are a means to store multiple [`Component`]'s in one object or parameter.
+
 use crate::{component::Component, entity::Entity, world::World};
 
 pub trait Bundle: Send + Sync + 'static {

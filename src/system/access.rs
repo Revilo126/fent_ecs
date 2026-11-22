@@ -1,4 +1,10 @@
-//! To keep track of access to objects a special object is used.
+//! [`Access`]'s provide ways to ensure access to objects within used within a [`crate::system::System`] through a [`crate::world::unsafe_world_cell::UnsafeWorldCell`].
+//!
+//! It does so by recording every read and write to itself, when a conflit occurs it returns an
+//! [`Err`] holding the resulted [`AccessError`].
+//!
+//! This [`Err`] can be used by the handler as it sees fit, such as being used to construct the
+//! [`crate::schedule::Schedule`]'s stages.
 
 use std::any::TypeId;
 

@@ -6,7 +6,7 @@ use crate::{
         meta::SystemMeta,
         system_param::SystemParam,
     },
-    world::{World, change_detection::Tick},
+    world::{World, change_detection::Tick, unsafe_world_cell::UnsafeWorldCell},
 };
 
 pub struct NonSendMarker;
@@ -26,7 +26,7 @@ impl SystemParam for NonSendMarker {
     unsafe fn get_param<'w>(
         _state: &'w mut Self::State,
         _meta: &SystemMeta,
-        _world: crate::world::unsafe_world_cell::UnsafeWorldCell<'w>,
+        _world: UnsafeWorldCell<'w>,
         _this_run: Tick,
     ) -> Self::Item<'w> {
         NonSendMarker
