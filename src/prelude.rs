@@ -2,7 +2,7 @@
 //!
 //! They are still accessible through their respective 'use' statements.
 
-pub use fent_derive::{Component, Event, Message, Resource};
+pub use fent_derive::{Component, Event, Message, Resource, SystemParam};
 
 pub use crate::{
     component::{
@@ -23,7 +23,7 @@ pub use crate::{
     system::{
         IntoSystem, System,
         access::{Access, AccessError},
-        chain_system::IntoSystemTuple,
+        chain_system::{ChainedSystem, IntoSystemTuple, SystemTuple},
         function_system::FunctionSystem,
         impl_param::{
             Local, Res, ResMut,

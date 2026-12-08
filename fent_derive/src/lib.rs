@@ -1,9 +1,11 @@
-// Derive macros for traits like Resources and Components
+//! Derive macros for traits like Resources and Components
 
 use proc_macro::TokenStream;
 use proc_macro_crate::{FoundCrate, crate_name};
 use quote::quote;
 use syn::{DeriveInput, Path, parse_macro_input};
+
+mod param;
 
 #[proc_macro_derive(Component, attributes(storage, on_add, on_remove))]
 pub fn derive_component(input: TokenStream) -> TokenStream {
@@ -144,7 +146,16 @@ pub fn derive_message(input: TokenStream) -> TokenStream {
     .into()
 }
 
-fn ecs_path() -> proc_macro2::TokenStream {
+#[proc_macro_derive(SystemParam, attributes(system_param))]
+pub fn derive_system_param(input: TokenStream) -> TokenStream {
+    let input = parse_macro_input!(input as DeriveInput);
+    match param::expand(input) {
+        Ok(t) => t.into(),
+        Err(e) => e.to_compile_error().into(),
+    }
+}
+
+pub(crate) fn ecs_path() -> proc_macro2::TokenStream {
     match crate_name("fent_ecs") {
         Ok(FoundCrate::Itself) => {
             let building_lib = std::env::var("CARGO_CRATE_NAME")

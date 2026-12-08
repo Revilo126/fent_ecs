@@ -10,7 +10,7 @@ repository = "https://github.com/Revilo126/fent_ecs"
 proc-macro = true
 
 [dependencies]
-syn = { version = "3.0.3", features = ["full", "extra-traits"] }
+syn = { version = "3.0.3", features = ["full", "extra-traits", "visit-mut"] }
 quote = "1.0.47"
 proc-macro2 = "1.0.107"
 proc-macro-crate = "3.5.0"

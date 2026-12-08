@@ -288,6 +288,22 @@ impl<'w, D: QueryData, F: QueryFilter> Query<'w, D, F> {
         }
         unsafe { D::fetch(self.world, entity, self.last_run, self.this_run) }
     }
+
+    pub fn is_empty(&self) -> bool {
+        let world = self.world;
+        let entities: Vec<Entity> = unsafe { world.world().entities().iter().collect() };
+
+        entities
+            .into_iter()
+            .filter(move |&entity| unsafe {
+                F::matches(world, entity, self.last_run, self.this_run)
+            })
+            .filter_map(move |entity| unsafe {
+                D::fetch(world, entity, self.last_run, self.this_run)
+            })
+            .count()
+            == 0
+    }
 }
 
 impl<'w, D: ReadOnlyQueryData, F: QueryFilter> Query<'w, D, F> {
